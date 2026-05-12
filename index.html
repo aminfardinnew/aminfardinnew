@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VitrinCar Marketplace — Mobile Responsive Demo</title>
+<meta name="theme-color" content="#060c19">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<!-- BASE STYLES (mirrors the live marketplace tokens so the demo looks right) -->
+<style>
+  :root{
+    --bg:#060c19; --bg-2:#0a1326; --text:#eef4ff; --muted:#9fb0c9;
+    --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+    --primary:#5b8cff; --primary-2:#7c5cff; --success:#3ddc97; --danger:#ff6b6b;
+    --radius:22px;
+    --shadow:0 24px 60px rgba(0,0,0,.22);
+  }
+  body[data-theme="light"]{
+    --bg:#f6f8fc; --bg-2:#ffffff; --text:#18355f; --muted:#5b6f8a;
+    --line:rgba(16,35,61,.10); --line-2:rgba(16,35,61,.14);
+    --shadow:0 18px 40px rgba(16,35,61,.10);
+  }
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Inter','Vazirmatn',system-ui,sans-serif}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .wrapper{width:min(1480px,calc(100% - 28px));margin:0 auto}
+
+  /* Header */
+  .mpnav{position:sticky;top:0;z-index:80;background:rgba(7,13,24,.78);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid var(--line)}
+  body[data-theme="light"] .mpnav{background:rgba(255,255,255,.85)}
+  .mpnav-inner{display:flex;align-items:center;gap:6px;width:min(1480px,calc(100% - 28px));margin:0 auto;height:62px}
+  .mpnav-brand{display:flex;align-items:center;gap:10px}
+  .mpnav-brand img{width:36px;height:36px;border-radius:10px;object-fit:cover;background:#1a2546}
+  .mpnav-brand-copy strong{font-size:15px}
+  .mpnav-links{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;margin-left:18px}
+  .mpnav-link{display:inline-flex;align-items:center;gap:8px;padding:0 12px;height:40px;border-radius:12px;font-weight:700;font-size:13px;color:var(--text)}
+  .mpnav-link:hover{background:rgba(255,255,255,.06)}
+  .mpnav-link-ic{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center}
+  .mpnav-link-ic svg{width:18px;height:18px}
+  .mpnav-spacer{flex:1}
+  .mpnav-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+  .mpnav-pill,.mpnav-cta{display:inline-flex;align-items:center;gap:8px;padding:0 14px;height:40px;border-radius:14px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--text);font-weight:700;font-size:13px;cursor:pointer}
+  .mpnav-pill--ghost{background:rgba(255,255,255,.04)}
+  .mpnav-cta{background:linear-gradient(135deg,#4f8dff,#7c5cff 55%,#8f6bff);border-color:transparent;color:#fff;font-weight:800}
+  .mpnav-cta-arrow{width:16px;height:16px}
+
+  /* Hero */
+  .hero{padding:24px 0 18px}
+  .hero-shell{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(420px,.95fr);gap:20px;align-items:stretch}
+  .hero-card,.filters-card,.results-card,.stat-card,.slider-panel,.section-card{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.025));border-radius:var(--radius);box-shadow:var(--shadow)}
+  .hero-card{padding:32px;position:relative;overflow:hidden}
+  .hero-card h1{margin:12px 0 12px;font-size:clamp(34px,4vw,62px);line-height:1.02;letter-spacing:-.05em}
+  .hero-card p{margin:0;max-width:820px;color:var(--muted);line-height:1.9}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.12em}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+  .stat-card{padding:18px}
+  .stat-card strong{display:block;font-size:30px;letter-spacing:-.04em}
+  .stat-card span{display:block;margin-top:8px;color:var(--muted);font-size:13px}
+  .hero-side{min-width:0}
+  .slider-panel{position:relative;overflow:hidden;height:100%;min-height:540px;display:flex;align-items:flex-end}
+  .slider-panel::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#163277,#3a1c6e);}
+  .slide-footer{position:relative;left:20px;right:20px;bottom:20px;z-index:2;padding:20px;border-radius:22px;background:linear-gradient(180deg,rgba(11,16,31,.20),rgba(11,16,31,.20));backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.18);color:#fff;margin:auto 20px 20px}
+  .slide-footer h3{margin:0 0 6px;font-size:30px;letter-spacing:-.04em}
+  .slide-footer p{margin:0;font-size:13px;line-height:1.6}
+  .slide-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:14px;height:42px;padding:0 16px;border-radius:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);font-weight:800;font-size:13px;color:#fff}
+  .slide-nav{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:20px;display:grid;place-items:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.22);font-size:24px;cursor:pointer;color:#fff;z-index:3}
+  .slide-prev{left:14px}.slide-next{right:14px}
+
+  /* Layout */
+  .layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;padding:12px 0 40px}
+  .filters-card{padding:18px;position:sticky;top:84px;height:max-content}
+  .filters-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+  .filters-head h2{margin:0;font-size:24px;letter-spacing:-.03em}
+  .filters-head p{margin:6px 0 0;color:var(--muted);font-size:13px}
+  .filters-grid{display:grid;gap:12px}
+  .field label{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#bdd0ef;margin-bottom:8px}
+  .field input,.field select{width:100%;height:50px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);padding:0 14px;font-family:inherit}
+  .inline-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .primary-btn{height:50px;border-radius:16px;border:0;background:linear-gradient(135deg,#4f8dff,#7c5cff 55%,#8f6bff);color:#fff;font-weight:900;cursor:pointer;font-size:14px}
+
+  .results-card{padding:18px}
+  .results-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .results-head h2{margin:0;font-size:28px;letter-spacing:-.04em}
+  .results-head p{margin:6px 0 0;color:var(--muted)}
+
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+  .car-card{position:relative;border-radius:26px;padding:10px;background:linear-gradient(180deg,rgba(9,21,40,.96),rgba(5,12,23,.98));border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 60px rgba(0,0,0,.22);overflow:hidden}
+  .car-media{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:16/11;background:#0d1a35}
+  .car-media::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#0b2353,#1c1846)}
+  .car-badges{position:absolute;inset:14px 14px auto 14px;display:flex;justify-content:space-between;z-index:2}
+  .badge{padding:9px 12px;border-radius:999px;background:rgba(13,20,37,.62);backdrop-filter:blur(12px);font-size:12px;font-weight:800;border:1px solid rgba(255,255,255,.11);color:#fff}
+  .favorite-chip{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(18px);color:#fff}
+  .favorite-heart{font-size:24px;line-height:1}
+
+  .car-body{position:relative;margin-top:8px;padding:14px 12px 12px;border-radius:20px;background:linear-gradient(180deg,rgba(8,17,31,.54),rgba(5,11,22,.86));backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.06)}
+  .brand-line{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#9bb5e7;margin:0 0 10px}
+  .car-title{font-size:20px;font-weight:900;letter-spacing:-.03em;margin:0 0 14px;line-height:1.18}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-bottom:16px}
+  .meta span{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}
+  .price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .price-row strong{font-size:22px;letter-spacing:-.04em}
+  .engagement-row{display:flex;gap:10px;flex-wrap:wrap;margin:-2px 0 16px}
+  .engagement-chip{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+  .engagement-chip b{font-size:14px;font-weight:800;color:#fff}
+  .engagement-chip small{font-size:12px;color:var(--muted);font-weight:700}
+  .car-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .action-link,.action-outline{min-height:58px;padding:12px 14px;display:flex;align-items:center;justify-content:center;border-radius:20px;font-weight:800;text-align:center;white-space:nowrap;line-height:1.08;cursor:pointer}
+  .action-link{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff}
+  .action-outline{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff}
+
+  /* Section / brand / category */
+  .section-card{padding:20px;margin-top:18px}
+  .section-head h3{margin:0;font-size:22px;letter-spacing:-.03em}
+  .section-head p{margin:6px 0 18px;color:var(--muted);font-size:14px}
+  .category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .category-card{padding:18px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center;cursor:pointer}
+  .category-icon{font-size:28px}
+  .brand-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:8px}
+  .brand-chip{padding:12px 10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center;font-weight:700;font-size:13px;cursor:pointer}
+
+  /* Map hero */
+  .map-hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  .map-hero-card{padding:22px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.025))}
+  .map-hero-title-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .map-hero-title-row h3{margin:0;font-size:22px}
+  .map-hero-live{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(61,220,151,.12);color:#3ddc97;font-size:11px;font-weight:800}
+  .map-hero-live-dot{width:7px;height:7px;background:#3ddc97;border-radius:999px;animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .map-hero-features{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+  .map-hero-feature{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .map-hero-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;height:48px;border-radius:14px;background:linear-gradient(135deg,#4f8dff,#7c5cff);color:#fff;font-weight:800;cursor:pointer;border:0}
+  .map-hero-visual{position:relative;border-radius:22px;overflow:hidden;min-height:320px;background:linear-gradient(135deg,#0c1b3d,#3a1c6e)}
+
+  /* Footer */
+  .mp-footer{margin-top:30px;background:linear-gradient(180deg,rgba(11,16,31,.6),rgba(11,16,31,.95));border-top:1px solid var(--line)}
+  .mp-footer-inner{position:relative;z-index:2;width:100%;padding:64px 28px 0;max-width:1480px;margin:0 auto}
+  .mp-footer-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:34px}
+  .mp-footer-col h4{margin:0 0 14px;font-size:15px;letter-spacing:-.01em}
+  .mp-footer-col ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+  .mp-footer-col a{color:#cfe0ff;font-size:13px}
+  .mp-footer-news-form{display:flex;gap:8px;margin-top:14px}
+  .mp-footer-news-form input{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);padding:0 12px}
+  .mp-footer-news-form button{height:44px;padding:0 16px;border-radius:12px;border:0;background:linear-gradient(135deg,#4f8dff,#7c5cff);color:#fff;font-weight:800;cursor:pointer}
+  .mp-footer-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:34px 0 24px;padding:20px 22px;border-radius:18px;background:linear-gradient(135deg,rgba(91,140,255,.18),rgba(124,92,255,.12));border:1px solid var(--line)}
+  .mp-footer-banner-cta{padding:0 18px;height:44px;border-radius:12px;border:0;background:#fff;color:#18355f;font-weight:900;cursor:pointer}
+  .mp-footer-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .mp-footer-stat{padding:14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .mp-footer-bottom{display:flex;justify-content:space-between;gap:14px;padding:24px 0 28px;border-top:1px solid var(--line);margin-top:24px;color:#9cb0ca;font-size:13px}
+  .mp-footer-legal{display:flex;gap:14px;flex-wrap:wrap}
+  .mp-footer-social{display:flex;gap:10px}
+
+  /* Tip card */
+  .demo-tip{position:fixed;left:14px;right:14px;bottom:84px;z-index:50;padding:12px 14px;border-radius:14px;background:rgba(7,13,24,.86);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.10);color:#fff;font-size:12px;display:none}
+  @media (max-width:980px){.demo-tip{display:block}}
+
+  /* DESKTOP fallback for things hidden by overrides on mobile */
+  @media (min-width:981px){
+    .mpnav-link span{display:inline}
+  }
+</style>
+
+<!-- The mobile responsive pack -->
+<link rel="stylesheet" href="assets/marketplace-mobile.css">
+</head>
+<body data-theme="dark">
+
+<!-- ============================== HEADER ============================== -->
+<header class="mpnav" data-mpnav>
+  <div class="mpnav-inner">
+    <a class="mpnav-brand" href="#">
+      <img src="https://www.vitrincar.com/uploads/tapcar-media/c29f39a3c7b94d183d44.jpg" alt="VitrinCar Marketplace" onerror="this.style.background='#1a2546';this.removeAttribute('src')">
+      <span class="mpnav-brand-copy"><strong>VitrinCar Marketplace</strong></span>
+    </a>
+
+    <nav class="mpnav-links">
+      <a class="mpnav-link" href="#">
+        <span class="mpnav-link-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+        </span>
+        <span>Inventory</span>
+      </a>
+      <a class="mpnav-link" href="#">
+        <span class="mpnav-link-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </span>
+        <span>Favorites</span>
+      </a>
+      <a class="mpnav-link" href="#">
+        <span class="mpnav-link-ic">🗺</span>
+        <span>Live Map</span>
+      </a>
+    </nav>
+
+    <div class="mpnav-spacer"></div>
+
+    <div class="mpnav-actions">
+      <select class="mpnav-pill mpnav-lang">
+        <option>🇬🇧 English</option>
+        <option>🇮🇷 فارسی</option>
+        <option>🇹🇷 Türkçe</option>
+      </select>
+      <button class="mpnav-pill mpnav-theme" type="button" onclick="document.body.setAttribute('data-theme', document.body.dataset.theme==='dark'?'light':'dark')">🌗 Theme</button>
+      <a class="mpnav-pill mpnav-pill--ghost" href="#">Login</a>
+      <a class="mpnav-cta" href="#">Sell my car
+        <svg class="mpnav-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="wrapper">
+  <!-- ============================== HERO ============================== -->
+  <section class="hero">
+    <div class="hero-shell">
+      <div class="hero-card">
+        <span class="eyebrow">Premium inventory Europe wide</span>
+        <h1>Premium dealer marketplace across Europe</h1>
+        <p>Find vehicles by brand, model, body type and postal area.</p>
+        <div class="stats">
+          <div class="stat-card"><strong>225</strong><span>Live vehicles in marketplace</span></div>
+          <div class="stat-card"><strong>3</strong><span>Active dealers and showrooms</span></div>
+          <div class="stat-card"><strong>1</strong><span>Cities with active stock</span></div>
+          <div class="stat-card"><strong>0</strong><span>Featured cars right now</span></div>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="slider-panel js-section-slider">
+          <button type="button" class="slide-nav slide-prev">‹</button>
+          <button type="button" class="slide-nav slide-next">›</button>
+          <div class="slide-footer">
+            <h3>BMW XM 50e</h3>
+            <p>AB 799,- € MTL. LEASINGRATE*</p>
+            <a class="slide-cta" href="#">View deal</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== LAYOUT (filters + results) ============================== -->
+  <section class="layout">
+    <aside class="filters-card">
+      <div class="filters-head">
+        <div>
+          <h2>Search filters</h2>
+          <p>Find the best deal</p>
+        </div>
+      </div>
+      <form class="filters-grid" method="get" action="#">
+        <div class="field"><label>Make</label><select><option>Any</option><option>BMW</option><option>Audi</option><option>Mercedes-Benz</option></select></div>
+        <div class="field"><label>Model</label><select><option>Any</option></select></div>
+        <div class="inline-grid">
+          <div class="field"><label>Year from</label><select><option>Any</option><option>2024</option><option>2022</option></select></div>
+          <div class="field"><label>Mileage</label><select><option>Any</option><option>50,000 km</option></select></div>
+        </div>
+        <div class="field"><label>Price up to</label><select><option>Any</option><option>€30,000</option><option>€60,000</option></select></div>
+        <div class="field"><label>City or postcode</label><input type="text" placeholder="e.g. Berlin"></div>
+        <button type="submit" class="primary-btn">🔎 Search 10 offers</button>
+      </form>
+    </aside>
+
+    <div class="results-card" id="results">
+      <div class="results-head">
+        <div>
+          <h2>10 vehicles found</h2>
+          <p>Mixed inventory from dealer and private listings.</p>
+        </div>
+      </div>
+
+      <div class="cards">
+        <!-- Card 1 -->
+        <article class="car-card">
+          <div class="car-media">
+            <div class="car-badges">
+              <span class="badge">⭐ Private</span>
+              <button type="button" class="favorite-chip" aria-label="favorite"><span class="favorite-heart">♡</span></button>
+            </div>
+          </div>
+          <div class="car-body">
+            <p class="brand-line">Peugeot</p>
+            <h3 class="car-title">Peugeot 505 — 2022</h3>
+            <div class="meta">
+              <span>2022 <b>Year</b></span>
+              <span>Diesel <b>Fuel</b></span>
+              <span>116,113 km</span>
+            </div>
+            <div class="price-row">
+              <strong>€500</strong>
+              <span style="color:var(--muted);font-size:12px">Munich</span>
+            </div>
+            <div class="engagement-row">
+              <span class="engagement-chip"><i>👁</i><b>70</b><small>Viewed</small></span>
+              <span class="engagement-chip"><i>🔖</i><b>1</b><small>Saved</small></span>
+            </div>
+            <div class="car-actions">
+              <a class="action-link" href="#">View deal</a>
+              <a class="action-outline" href="#">Compare</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="car-card">
+          <div class="car-media">
+            <div class="car-badges">
+              <span class="badge">⭐ Private</span>
+              <button type="button" class="favorite-chip" aria-label="favorite"><span class="favorite-heart">♡</span></button>
+            </div>
+          </div>
+          <div class="car-body">
+            <p class="brand-line">Fiat</p>
+            <h3 class="car-title">Fiat 500X — 2022</h3>
+            <div class="meta">
+              <span>2022 <b>Year</b></span>
+              <span>Hybrid <b>Fuel</b></span>
+              <span>183,872 km</span>
+            </div>
+            <div class="price-row">
+              <strong>€8,682</strong>
+              <span style="color:var(--muted);font-size:12px">Stuttgart</span>
+            </div>
+            <div class="engagement-row">
+              <span class="engagement-chip"><i>👁</i><b>61</b><small>Viewed</small></span>
+              <span class="engagement-chip"><i>🔖</i><b>0</b><small>Saved</small></span>
+            </div>
+            <div class="car-actions">
+              <a class="action-link" href="#">View deal</a>
+              <a class="action-outline" href="#">Compare</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="car-card">
+          <div class="car-media">
+            <div class="car-badges">
+              <span class="badge">🚗 Dealer</span>
+              <button type="button" class="favorite-chip" aria-label="favorite"><span class="favorite-heart">♡</span></button>
+            </div>
+          </div>
+          <div class="car-body">
+            <p class="brand-line">Tesla</p>
+            <h3 class="car-title">Tesla Model S — 2013</h3>
+            <div class="meta">
+              <span>2013 <b>Year</b></span>
+              <span>Electric <b>Fuel</b></span>
+              <span>218,310 km</span>
+            </div>
+            <div class="price-row">
+              <strong>€16,762</strong>
+              <span style="color:var(--muted);font-size:12px">Hamburg</span>
+            </div>
+            <div class="engagement-row">
+              <span class="engagement-chip"><i>👁</i><b>62</b><small>Viewed</small></span>
+              <span class="engagement-chip"><i>🔖</i><b>0</b><small>Saved</small></span>
+            </div>
+            <div class="car-actions">
+              <a class="action-link" href="#">View deal</a>
+              <a class="action-outline" href="#">Compare</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="car-card">
+          <div class="car-media">
+            <div class="car-badges">
+              <span class="badge">🚗 Dealer</span>
+              <button type="button" class="favorite-chip" aria-label="favorite"><span class="favorite-heart">♡</span></button>
+            </div>
+          </div>
+          <div class="car-body">
+            <p class="brand-line">BMW</p>
+            <h3 class="car-title">BMW X3 — 2023</h3>
+            <div class="meta">
+              <span>2023 <b>Year</b></span>
+              <span>Hybrid <b>Fuel</b></span>
+              <span>187,468 km</span>
+            </div>
+            <div class="price-row">
+              <strong>€34,272</strong>
+              <span style="color:var(--muted);font-size:12px">Düsseldorf</span>
+            </div>
+            <div class="engagement-row">
+              <span class="engagement-chip"><i>👁</i><b>68</b><small>Viewed</small></span>
+              <span class="engagement-chip"><i>🔖</i><b>0</b><small>Saved</small></span>
+            </div>
+            <div class="car-actions">
+              <a class="action-link" href="#">View deal</a>
+              <a class="action-outline" href="#">Compare</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 5 -->
+        <article class="car-card">
+          <div class="car-media">
+            <div class="car-badges">
+              <span class="badge">⭐ Featured</span>
+              <button type="button" class="favorite-chip" aria-label="favorite"><span class="favorite-heart">♡</span></button>
+            </div>
+          </div>
+          <div class="car-body">
+            <p class="brand-line">Volvo</p>
+            <h3 class="car-title">Volvo XC60 — 2026</h3>
+            <div class="meta">
+              <span>2026 <b>Year</b></span>
+              <span>Petrol <b>Fuel</b></span>
+              <span>80,201 km</span>
+            </div>
+            <div class="price-row">
+              <strong>€36,658</strong>
+              <span style="color:var(--muted);font-size:12px">Frankfurt</span>
+            </div>
+            <div class="engagement-row">
+              <span class="engagement-chip"><i>👁</i><b>69</b><small>Viewed</small></span>
+              <span class="engagement-chip"><i>🔖</i><b>0</b><small>Saved</small></span>
+            </div>
+            <div class="car-actions">
+              <a class="action-link" href="#">View deal</a>
+              <a class="action-outline" href="#">Compare</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 6 -->
+        <article class="car-card">
+          <div class="car-media">
+            <div class="car-badges">
+              <span class="badge">⭐ Featured</span>
+              <button type="button" class="favorite-chip" aria-label="favorite"><span class="favorite-heart">♡</span></button>
+            </div>
+          </div>
+          <div class="car-body">
+            <p class="brand-line">Opel</p>
+            <h3 class="car-title">Opel Astra — 2018</h3>
+            <div class="meta">
+              <span>2018 <b>Year</b></span>
+              <span>Hybrid <b>Fuel</b></span>
+              <span>42,783 km</span>
+            </div>
+            <div class="price-row">
+              <strong>€6,164</strong>
+              <span style="color:var(--muted);font-size:12px">Stuttgart</span>
+            </div>
+            <div class="engagement-row">
+              <span class="engagement-chip"><i>👁</i><b>63</b><small>Viewed</small></span>
+              <span class="engagement-chip"><i>🔖</i><b>0</b><small>Saved</small></span>
+            </div>
+            <div class="car-actions">
+              <a class="action-link" href="#">View deal</a>
+              <a class="action-outline" href="#">Compare</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== MAP HERO ============================== -->
+  <section class="map-hero-grid">
+    <div class="map-hero-card">
+      <div class="map-hero-title-row">
+        <h3>Explore cars on live map</h3>
+        <span class="map-hero-live"><span class="map-hero-live-dot"></span>Live</span>
+      </div>
+      <p style="color:var(--muted);margin:0">Search any city and discover vehicles around you in real-time.</p>
+      <div class="map-hero-features">
+        <div class="map-hero-feature">📍 City &amp; radius search</div>
+        <div class="map-hero-feature">🏷 Dealer &amp; private inventory</div>
+        <div class="map-hero-feature">🧭 Group pins for similar cars</div>
+      </div>
+      <button class="map-hero-btn" type="button">Open live map →</button>
+    </div>
+    <div class="map-hero-visual"></div>
+  </section>
+
+  <!-- ============================== CATEGORIES + BRANDS ============================== -->
+  <section class="section-card">
+    <div class="section-head">
+      <h3>Browse by category</h3>
+      <p>Find the body type you love.</p>
+    </div>
+    <div class="category-grid">
+      <div class="category-card"><div class="category-icon">🚗</div><strong>Sedan</strong></div>
+      <div class="category-card"><div class="category-icon">🚙</div><strong>SUV</strong></div>
+      <div class="category-card"><div class="category-icon">⚡</div><strong>Electric</strong></div>
+      <div class="category-card"><div class="category-icon">🏁</div><strong>Sport</strong></div>
+    </div>
+  </section>
+
+  <section class="section-card">
+    <div class="section-head">
+      <h3>Top brands</h3>
+      <p>Browse popular makes.</p>
+    </div>
+    <div class="brand-grid">
+      <div class="brand-chip">Audi</div>
+      <div class="brand-chip">BMW</div>
+      <div class="brand-chip">Ford</div>
+      <div class="brand-chip">Mercedes</div>
+      <div class="brand-chip">Opel</div>
+      <div class="brand-chip">VW</div>
+      <div class="brand-chip">Tesla</div>
+      <div class="brand-chip">Volvo</div>
+      <div class="brand-chip">Peugeot</div>
+      <div class="brand-chip">Fiat</div>
+      <div class="brand-chip">Kia</div>
+      <div class="brand-chip">Skoda</div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="mp-footer">
+  <div class="mp-footer-inner">
+    <div class="mp-footer-banner">
+      <div class="mp-footer-banner-text">
+        <strong style="font-size:18px;letter-spacing:-.02em">Become a dealer on VitrinCar</strong>
+        <p style="margin:6px 0 0;color:var(--muted)">Reach buyers across Europe in minutes.</p>
+      </div>
+      <button class="mp-footer-banner-cta">Get started</button>
+    </div>
+
+    <div class="mp-footer-top">
+      <div class="mp-footer-col">
+        <h4>VitrinCar Marketplace</h4>
+        <p style="color:var(--muted);font-size:13px;line-height:1.7;margin:0">Premium dealer and private inventory across Europe.</p>
+        <form class="mp-footer-news-form">
+          <input type="email" placeholder="Email address">
+          <button type="submit">Subscribe</button>
+        </form>
+      </div>
+      <div class="mp-footer-col">
+        <h4>Marketplace</h4>
+        <ul>
+          <li><a href="#">Inventory</a></li>
+          <li><a href="#">Favorites</a></li>
+          <li><a href="#">Live map</a></li>
+          <li><a href="#">Sell my car</a></li>
+        </ul>
+      </div>
+      <div class="mp-footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div class="mp-footer-col">
+        <h4>Help</h4>
+        <ul>
+          <li><a href="#">Support</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mp-footer-stats" style="margin-top:30px">
+      <div class="mp-footer-stat"><strong style="font-size:20px">225</strong><div style="color:var(--muted);font-size:12px">Vehicles</div></div>
+      <div class="mp-footer-stat"><strong style="font-size:20px">3</strong><div style="color:var(--muted);font-size:12px">Dealers</div></div>
+      <div class="mp-footer-stat"><strong style="font-size:20px">9</strong><div style="color:var(--muted);font-size:12px">Languages</div></div>
+      <div class="mp-footer-stat"><strong style="font-size:20px">24/7</strong><div style="color:var(--muted);font-size:12px">Support</div></div>
+    </div>
+
+    <div class="mp-footer-bottom">
+      <div>© 2026 VitrinCar</div>
+      <div class="mp-footer-legal">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Imprint</a>
+      </div>
+      <div class="mp-footer-social">
+        <a href="#" aria-label="Instagram">📷</a>
+        <a href="#" aria-label="X">🐦</a>
+        <a href="#" aria-label="YouTube">▶️</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="demo-tip">Demo: try tapping the hamburger (top-right) and the bottom action bar.</div>
+
+<!-- The mobile responsive pack JS -->
+<script src="assets/marketplace-mobile.js" defer></script>
+</body>
+</html>
